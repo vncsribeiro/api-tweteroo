@@ -5,19 +5,14 @@ const server = express();
 server.use(cors());
 server.use(json());
 
-const serverUsers = [];
-const serverTweets = [];
-
+const users = [];
+const tweets = [];
 
 
 server.post('/sign-up', (req, res) => {
     const { username, avatar } = req.body;
 
-    if (!username || !avatar) {
-        res.status(400).send("Todos os campos são obrigatórios!");
-    }
-
-    serverUsers.push({
+    users.push({
         username,
         avatar
     });
@@ -28,11 +23,9 @@ server.post('/sign-up', (req, res) => {
 
 server.post('/tweets', (req, res) => {
     const { username, tweet } = req.body;
-
-    serverTweets.push({
-        username,
-        tweet
-    });
+    const { avatar } = users.find(user => user.username === username);
+    
+    tweets.push({username, avatar, tweet});
 
     res.send('OK');
 });
@@ -40,16 +33,7 @@ server.post('/tweets', (req, res) => {
 
 
 server.get('/tweets', (req, res) => {
-   const users = serverUsers.map((value) => {
-        const tweetsOfUsers = serverTweets.find(element => element.username === value.username);
-        return {
-            ...value,
-            tweet: tweetsOfUsers?.tweet
-        } 
-   })
-
-   res.send(users)
-    
+   res.send(tweets);
 })
 
 

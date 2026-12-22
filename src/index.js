@@ -6,25 +6,51 @@ server.use(cors());
 server.use(json());
 
 const serverUsers = [];
+const serverTweets = [];
+
 
 
 server.post('/sign-up', (req, res) => {
-    const {username, avatar} = req.body;
-    
-    if(!username || !avatar) {
+    const { username, avatar } = req.body;
+
+    if (!username || !avatar) {
         res.status(400).send("Todos os campos são obrigatórios!");
     }
 
     serverUsers.push({
-        ...req.body,
-        id: serverUsers.length + 1 
+        username,
+        avatar
     });
-
+   
     res.send('OK');
 })
 
-server.get('/sign-up', (req, res) => {
-    res.send(serverUsers);
+
+server.post('/tweets', (req, res) => {
+    const { username, tweet } = req.body;
+
+    serverTweets.push({
+        username,
+        tweet
+    });
+
+    res.send('OK');
+});
+
+
+
+server.get('/tweets', (req, res) => {
+   const users = serverUsers.map((value) => {
+        const tweetsOfUsers = serverTweets.find(element => element.username === value.username);
+        return {
+            ...value,
+            tweet: tweetsOfUsers?.tweet
+        } 
+   })
+
+   res.send(users)
+    
 })
+
 
 server.listen(5000, () => console.log('Listen on localhost:5000'));

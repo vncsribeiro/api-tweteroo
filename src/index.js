@@ -8,26 +8,44 @@ server.use(json());
 const users = [];
 const tweets = [];
 
+function isSendCorrect(param1, param2) {
+    if (!param1 || !param2) {
+        return false;
+    }
+    return true;
+}
+
 
 server.post('/sign-up', (req, res) => {
     const { username, avatar } = req.body;
+    
+    if(!isSendCorrect(username, avatar)) {
+        res.status(400).send('Todos os campos são obrigatórios!');
+        return;
+    }
 
     users.push({
         username,
         avatar
     });
    
-    res.send('OK');
+    res.status(201).send('OK');
 })
 
 
 server.post('/tweets', (req, res) => {
     const { username, tweet } = req.body;
+
+    if(!isSendCorrect(username, tweet)) {
+        res.status(400).send('Todos os campos são obrigatórios!');
+        return;
+    }
+
     const { avatar } = users.find(user => user.username === username);
     
     tweets.push({username, avatar, tweet});
 
-    res.send('OK');
+    res.status(201).send('OK');
 });
 
 

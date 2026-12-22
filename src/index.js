@@ -55,4 +55,12 @@ server.get('/tweets', (req, res) => {
 })
 
 
+server.get('/tweets/:username', (req, res) => {
+    const { username } = req.params;
+    const userTweets = tweets.filter(user => user.username === username);
+
+   res.send(userTweets);
+})
+
+
 server.listen(5000, () => console.log('Listen on localhost:5000'));
